@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nova — AI Chat</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Nova</h1>
+          <span class="model" id="modelName">AI assistant</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="ghost" id="settingsBtn" title="Voice settings" aria-label="Voice settings">
+          <svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+        </button>
+        <button class="ghost" id="newChatBtn" title="New chat">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          <span>New chat</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="chat" id="chat">
+      <section class="welcome" id="welcome">
+        <div class="logo big" aria-hidden="true"></div>
+        <h2>How can I help today?</h2>
+        <p>Type, attach files (images, PDFs, code, text), or talk to me hands-free.</p>
+        <div class="suggestions">
+          <button class="suggestion">Explain how vaccines work, simply</button>
+          <button class="suggestion">Write a polite email asking for a deadline extension</button>
+          <button class="suggestion">Give me a 3-day study plan for learning SQL</button>
+          <button class="suggestion" data-voice>🎙️ Start a voice conversation</button>
+        </div>
+      </section>
+      <div class="messages" id="messages" aria-live="polite"></div>
+    </main>
+
+    <footer class="composer-wrap">
+      <div class="composer" id="composer">
+        <div class="attachments" id="pendingAttachments"></div>
+        <div class="composer-row">
+          <button class="icon" id="attachBtn" title="Attach files" aria-label="Attach files">
+            <svg viewBox="0 0 24 24"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
+          </button>
+          <input type="file" id="fileInput" multiple hidden
+            accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,.txt,.md,.csv,.tsv,.json,.xml,.yaml,.yml,.html,.css,.js,.mjs,.ts,.tsx,.jsx,.py,.java,.c,.cpp,.h,.cs,.go,.rs,.rb,.php,.sql,.sh,.ps1,.log,.ini,.toml" />
+          <textarea id="input" rows="1" placeholder="Message Nova…" autocomplete="off"></textarea>
+          <button class="icon" id="dictateBtn" title="Dictate" aria-label="Dictate">
+            <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>
+          </button>
+          <button class="icon accent" id="voiceBtn" title="Voice agent" aria-label="Start voice agent">
+            <svg viewBox="0 0 24 24"><path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 10v4"/></svg>
+          </button>
+          <button class="send" id="sendBtn" title="Send" aria-label="Send">
+            <svg class="i-send" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <svg class="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
+          </button>
+        </div>
+      </div>
+      <p class="hint">Enter to send · Shift+Enter for a new line · drop or paste files anywhere</p>
+    </footer>
+  </div>
+
+  <!-- Drag & drop overlay -->
+  <div class="dropzone" id="dropzone" hidden>
+    <div><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+      <p>Drop files to attach</p></div>
+  </div>
+
+  <!-- Voice agent overlay -->
+  <div class="voice" id="voice" hidden>
+    <div class="voice-status" id="voiceStatus">Listening…</div>
+    <button class="orb" id="orb" data-state="idle" aria-label="Tap to interrupt or talk">
+      <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+      <span class="core"></span>
+    </button>
+    <div class="voice-captions">
+      <p class="you" id="voiceYou"></p>
+      <p class="ai" id="voiceAi"></p>
+    </div>
+    <div class="voice-controls">
+      <button class="round" id="muteBtn" title="Mute microphone" aria-label="Mute microphone">
+        <svg class="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>
+        <svg class="i-muted" viewBox="0 0 24 24"><path d="m2 2 20 20M9 9v1a3 3 0 0 0 5.1 2.1M15 9.3V5a3 3 0 0 0-5.9-.7M17 16.9A7 7 0 0 1 5 10M19 10a7 7 0 0 1-.1 1.2M12 17v5"/></svg>
+      </button>
+      <button class="round danger" id="endVoiceBtn" title="End voice conversation" aria-label="End voice conversation">
+        <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <p class="voice-hint">Tap the orb to interrupt · speak naturally, I'll reply out loud</p>
+  </div>
+
+  <!-- Settings dialog -->
+  <dialog id="settings">
+    <form method="dialog">
+      <h3>Voice settings</h3>
+      <label>Voice
+        <select id="voiceSelect"></select>
+      </label>
+      <label>Speaking speed <span id="rateValue">1.0×</span>
+        <input type="range" id="rateInput" min="0.7" max="1.6" step="0.1" value="1" />
+      </label>
+      <label>Recognition language
+        <input type="text" id="langInput" placeholder="en-US" />
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="ghost" id="testVoiceBtn">Test voice</button>
+        <button class="primary">Done</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

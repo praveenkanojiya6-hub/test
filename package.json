@@ -1,0 +1,19 @@
+{
+  "name": "nova-ai-chat",
+  "version": "1.0.0",
+  "description": "Conversational AI app with file attachments and a hands-free voice agent, powered by Claude.",
+  "type": "module",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "node --watch --env-file-if-exists=.env server.js"
+  },
+  "engines": {
+    "node": ">=22.9"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "express": "^5.1.0"
+  }
+}
